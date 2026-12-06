@@ -40,6 +40,20 @@ npm run lint         # zero warnings allowed
 
 `collections` (`name`, `folder`, `imageFolder`, `imageUrlPrefix`, `fields`), `singles` (`name`, `file`, `fields`), and an optional `deployWorkflow`. Field types: `text`, `textarea`, `date`, `select` (`options`), `image`, `markdown`, `gallery`, `number`, each with an optional `label`. Types are in `src/types/index.ts`. Changing the format means updating the sites' `.cms.json` files (and their readers) too. The inline-photos-are-left-out-of-the-gallery rule is duplicated in GycioBiciukis `app/utils/photos.ts`.
 
+## Connecting Marksman to a site
+
+To add a project, Marksman asks for the repo owner, the repo name and a GitHub personal access token (PAT). Every developer makes their own token. Never share one: commits made with it look like they came from the token's owner.
+
+- **Testing: use a fork (recommended).** Fork `marciukasb/GycioBiciukis` to your own account. Then create a fine-grained token (GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens) with:
+  - Repository access: only the fork
+  - Permissions: **Contents** read/write and **Actions** read/write
+
+  In Marksman, enter your username as the owner and `GycioBiciukis` as the repo. Sync then writes only to the fork, never to the live site.
+- **Real site, as a collaborator.** You need collaborator access on `marciukasb/GycioBiciukis` first. Fine-grained tokens may not be able to reach a personal repo you're only a collaborator on (check GitHub's current docs). If not, use a classic token with the `repo` scope. A classic token reaches all your repos, so keep it for real publishing only.
+- **Storage.** The token is saved only in that browser's localStorage (`marksman:projects`), so you enter it once per browser.
+- **Errors.** A bad or under-scoped token shows "Token is invalid or expired." or "Token lacks access…" (`src/lib/config.ts`).
+- **Expiry.** Give tokens an expiry date. When one expires, create a new token and add the project again. Unsynced work is kept, because it is stored per repo, not per token.
+
 ## ⚠️ Testing safely
 
 - **Sync makes real commits.** If you add GycioBiciukis as a project and Sync, the commit lands on its `master` and deploys to the live domain. For manual testing, use a fork or a throwaway repo with a copy of its `.cms.json`.
