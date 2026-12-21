@@ -23,6 +23,8 @@ vi.mock('../lib/github', async importOriginal => {
   const actual = await importOriginal<typeof import('../lib/github')>();
   return {
     ...actual,
+    // Offline: a page load keeps the saved site settings
+    openProject: vi.fn().mockRejectedValue(new Error('offline')),
     fetchDeployInfo: vi.fn().mockResolvedValue({ exists: true, active: false, runsOnPush: true }),
     fetchRunForCommit: vi.fn().mockResolvedValue(null),
     listFiles: vi.fn().mockResolvedValue([]),
