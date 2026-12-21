@@ -7,6 +7,7 @@ The README is still the Vite template. Read `docs/superpowers/specs/2026-11-13-m
 ## Commands
 
 ```bash
+nvm use              # Node 24 from .nvmrc, same as CI
 npm install
 npm run dev          # http://localhost:5173/marksman/
 npm test -- --run    # vitest, one pass (plain `npm test` watches; `npm run test:ui` for the UI)
