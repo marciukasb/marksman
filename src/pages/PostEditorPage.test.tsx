@@ -209,3 +209,34 @@ describe('cancel', () => {
     confirm.mockRestore();
   });
 });
+
+describe('post title', () => {
+  it('is required to submit a post', async () => {
+    openAt('#/o/r/%C4%AEra%C5%A1ai/new');
+    const title = await screen.findByLabelText('title');
+    fireEvent.change(title, { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('A post needs a title.');
+    expect(title).toHaveAttribute('aria-invalid', 'true');
+    expect(title).toHaveFocus();
+    expect(window.location.hash).toBe('#/o/r/%C4%AEra%C5%A1ai/new');
+    expect(await listEntries('o/r')).toHaveLength(0);
+  });
+
+  it('can be left empty in a draft', async () => {
+    openAt('#/o/r/%C4%AEra%C5%A1ai/new');
+    await screen.findByLabelText('title');
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(async () => expect((await listEntries('o/r'))[0]?.state).toBe('draft'));
+  });
+
+  it('stops complaining once a title is typed', async () => {
+    openAt('#/o/r/%C4%AEra%C5%A1ai/new');
+    const title = await screen.findByLabelText('title');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByRole('alert');
+    fireEvent.change(title, { target: { value: 'Pavasaris' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(title).not.toHaveAttribute('aria-invalid', 'true');
+  });
+});

@@ -1,20 +1,37 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import FieldHeader from './FieldHeader';
 import styles from './fields.module.scss';
 
 interface Props {
   name: string;
   hint?: string;
+  error?: string;
   value: string;
   onChange: (value: string) => void;
 }
 
-export default function TextField({ name, hint, value, onChange }: Props) {
+export default function TextField({ name, hint, error, value, onChange }: Props) {
   const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
+
+  useEffect(() => {
+    if (error) inputRef.current?.focus();
+  }, [error]);
+
   return (
     <div className={styles.field}>
       <FieldHeader label={name} htmlFor={id} hint={hint} hintId={`${id}-hint`} />
-      <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} className={styles.input} value={value} onChange={e => onChange(e.target.value)} />
+      <input
+        ref={inputRef}
+        id={id}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
+        className={styles.input}
+        value={value}
+        onChange={e => onChange(e.target.value)}
+      />
+      {error && <p id={`${id}-error`} role="alert" className={styles.error}>{error}</p>}
     </div>
   );
 }

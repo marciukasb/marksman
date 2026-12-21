@@ -19,6 +19,9 @@
   outline: none;
   width: 100%;
   &:focus { border-color: $color-accent; }
+  &[aria-invalid='true'] { border-color: $color-danger; }
 }
+
+.error { margin: 0; font-size: 0.8rem; color: $color-danger; }
 
 .textarea { resize: vertical; min-height: 100px; }
