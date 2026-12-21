@@ -171,7 +171,7 @@ describe('a site that asks for Lithuanian', () => {
     render(<App />);
     const title = await screen.findByLabelText('Pavadinimas');
     expect(title).toHaveAccessibleDescription('Rodomas įrašo viršuje.');
-    expect(screen.getByRole('button', { name: 'Paruošti skelbti' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tvirtinti' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Išsaugoti juodraštį' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: '— Pasirinkite —' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('lt');

@@ -187,7 +187,7 @@ const lt: Messages = {
     },
   },
   editor: {
-    submit: 'Paruošti skelbti',
+    submit: 'Tvirtinti',
     saveDraft: 'Išsaugoti juodraštį',
     preparingPhotos: 'Ruošiamos nuotraukos…',
     leaveUnsaved: 'Turite neišsaugotų pakeitimų. Išeiti jų neišsaugojus?',
