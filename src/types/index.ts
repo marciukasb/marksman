@@ -11,6 +11,8 @@ export interface FieldConfig {
   label?: string;
   // Shown under the label: what the field is for and where it appears on the site
   hint?: string;
+  // text and textarea: the most characters allowed, shown as a counter
+  maxLength?: number;
   // Markdown only: 'simple' keeps just the formatting a writer needs
   toolbar?: 'simple' | 'full';
 }

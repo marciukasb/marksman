@@ -6,11 +6,12 @@ interface Props {
   name: string;
   hint?: string;
   error?: string;
+  maxLength?: number;
   value: string;
   onChange: (value: string) => void;
 }
 
-export default function TextField({ name, hint, error, value, onChange }: Props) {
+export default function TextField({ name, hint, error, maxLength, value, onChange }: Props) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
@@ -28,9 +29,11 @@ export default function TextField({ name, hint, error, value, onChange }: Props)
         aria-describedby={describedBy}
         aria-invalid={error ? true : undefined}
         className={styles.input}
+        maxLength={maxLength}
         value={value}
         onChange={e => onChange(e.target.value)}
       />
+      {maxLength ? <span className={`${styles.counter} ${value.length >= maxLength ? styles.counterFull : ''}`}>{value.length} / {maxLength}</span> : null}
       {error && <p id={`${id}-error`} role="alert" className={styles.error}>{error}</p>}
     </div>
   );

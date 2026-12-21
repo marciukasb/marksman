@@ -220,8 +220,8 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
     const addFiles = trackedAddPhotos;
 
     switch (field.type) {
-      case 'text': return <TextField key={field.name} name={label} hint={field.hint} error={fieldErrors[field.name]} value={text} onChange={onText} />;
-      case 'textarea': return <TextareaField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
+      case 'text': return <TextField key={field.name} name={label} hint={field.hint} error={fieldErrors[field.name]} maxLength={field.maxLength} value={text} onChange={onText} />;
+      case 'textarea': return <TextareaField key={field.name} name={label} hint={field.hint} maxLength={field.maxLength} value={text} onChange={onText} />;
       case 'date': return <DateField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
       case 'select': return <SelectField key={field.name} name={label} hint={field.hint} value={text} options={field.options ?? []} onChange={onText} />;
       case 'number':
