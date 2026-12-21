@@ -1,3 +1,5 @@
+import { messages, type Messages } from './i18n';
+
 export type StatusKind = 'syncing' | 'updating' | 'failed' | 'waiting' | 'live' | 'off';
 
 export interface StatusInput {
@@ -12,23 +14,21 @@ export interface StatusInput {
 // How long to keep saying "Updating" while GitHub hasn't registered the deploy run yet
 const RUN_GRACE_MS = 10 * 60_000;
 
-const waiting = (n: number) => `${n} ${n === 1 ? 'change' : 'changes'} waiting`;
-
-export function deriveStatus(s: StatusInput): { kind: StatusKind; text: string } {
-  if (s.syncing) return { kind: 'syncing', text: 'Syncing…' };
+export function deriveStatus(s: StatusInput, t: Messages = messages.en): { kind: StatusKind; text: string } {
+  if (s.syncing) return { kind: 'syncing', text: t.sync.syncing };
 
   if (s.lastSync && s.deploy) {
     if (s.deploy.exists && s.deploy.active) {
       const runPending = !s.run && s.now - s.lastSync.at < RUN_GRACE_MS;
       if (runPending || (s.run && s.run.status !== 'completed')) {
-        return { kind: 'updating', text: 'Updating the site…' };
+        return { kind: 'updating', text: t.sync.updating };
       }
-      if (s.run && s.run.conclusion !== 'success') return { kind: 'failed', text: 'Last update failed' };
+      if (s.run && s.run.conclusion !== 'success') return { kind: 'failed', text: t.sync.failed };
     } else if (s.pending === 0) {
-      return { kind: 'off', text: 'Saved — site updates are switched off' };
+      return { kind: 'off', text: t.sync.off };
     }
   }
 
-  if (s.pending > 0) return { kind: 'waiting', text: waiting(s.pending) };
-  return { kind: 'live', text: 'Everything is live' };
+  if (s.pending > 0) return { kind: 'waiting', text: t.sync.waiting(s.pending) };
+  return { kind: 'live', text: t.sync.live };
 }

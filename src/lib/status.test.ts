@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { deriveStatus, type StatusInput } from './status';
+import { messages } from './i18n';
 
 const NOW = 1_000_000_000;
 const base: StatusInput = { syncing: false, pending: 0, lastSync: null, run: null, deploy: null, now: NOW };
@@ -54,5 +55,10 @@ describe('deriveStatus', () => {
 
   it('is live with nothing pending and no sync yet', () => {
     expect(deriveStatus(base).kind).toBe('live');
+  });
+
+  it('speaks the site language', () => {
+    expect(deriveStatus(base, messages.lt).text).toBe('Viskas paskelbta');
+    expect(deriveStatus({ ...base, pending: 3 }, messages.lt).text).toBe('3 pakeitimai laukia paskelbimo');
   });
 });

@@ -18,13 +18,20 @@ export function randomSuffix(): string {
   return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
 }
 
+export class PhotoReadError extends Error {
+  constructor() {
+    super('Could not read this photo');
+    this.name = 'PhotoReadError';
+  }
+}
+
 // Shrinks and re-encodes a photo in the browser so phone-size images don't bloat the repo
 export async function processPhoto(file: Blob): Promise<Blob> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    throw new Error('Could not read this photo');
+    throw new PhotoReadError();
   }
   const { width, height } = fitWithin(bitmap.width, bitmap.height);
   const canvas = document.createElement('canvas');
@@ -37,7 +44,7 @@ export async function processPhoto(file: Blob): Promise<Blob> {
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close();
   return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('Could not read this photo'))), 'image/jpeg', JPEG_QUALITY);
+    canvas.toBlob(blob => (blob ? resolve(blob) : reject(new PhotoReadError())), 'image/jpeg', JPEG_QUALITY);
   });
 }
 

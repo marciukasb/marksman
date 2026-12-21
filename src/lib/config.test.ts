@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { messages } from './i18n';
 import { fieldLabel, describeOpenError } from './config';
 
 describe('fieldLabel', () => {
@@ -28,5 +29,10 @@ describe('describeOpenError', () => {
 
   it('falls back to a general message', () => {
     expect(describeOpenError(new Error('boom'))).toBe('Could not connect: boom');
+  });
+
+  it('explains connection errors in the site language', () => {
+    expect(describeOpenError(err(401), messages.lt)).toBe('Prieigos raktas neteisingas arba nebegalioja.');
+    expect(describeOpenError(new Error('boom'), messages.lt)).toBe('Nepavyko prisijungti: boom');
   });
 });

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { LocalEntry } from '../types';
-import { useProject } from './ProjectContext';
+import { useProject, useT } from './ProjectContext';
 import { listEntries, listPhotos, removeEntry, saveEntry, savePhoto, workspaceId } from '../lib/workspace';
-import { photoFilename, photoUrlToPath, processPhoto, randomSuffix } from '../lib/photos';
+import { photoFilename, photoUrlToPath, PhotoReadError, processPhoto, randomSuffix } from '../lib/photos';
 import { fetchDeployInfo, fetchRunForCommit, fetchTreeShas } from '../lib/github';
 import { runSync, SyncConflictError, type Conflict } from '../lib/sync';
 import { deriveStatus, type StatusKind } from '../lib/status';
@@ -45,6 +45,7 @@ function loadLastSync(projectId: string): LastSync | null {
 
 export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   const { project, config, repoInfo } = useProject();
+  const t = useT();
   const [entries, setEntries] = useState<LocalEntry[]>([]);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState('');
@@ -106,12 +107,13 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         added.set(url, URL.createObjectURL(blob));
         urls.push(url);
       } catch (err) {
-        errors.push(`${file.name}: ${err instanceof Error ? err.message : String(err)}`);
+        const reason = err instanceof PhotoReadError ? t.fields.photoUnreadable : err instanceof Error ? err.message : String(err);
+        errors.push(`${file.name}: ${reason}`);
       }
     }
     setLocalSrc(prev => new Map([...prev, ...added]));
     return { urls, errors };
-  }, [projectId, localSrc]);
+  }, [projectId, localSrc, t]);
 
   const photoSrc = useCallback((url: string, folder: string, prefix?: string) => {
     const local = localSrc.get(url);
@@ -148,7 +150,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [loadRun]);
 
   const pendingCount = entries.filter(e => e.state !== 'draft').length;
-  const status = deriveStatus({ syncing, pending: pendingCount, lastSync, run, deploy, now });
+  const status = deriveStatus({ syncing, pending: pendingCount, lastSync, run, deploy, now }, t);
 
   useEffect(() => {
     if (pendingCount === 0) return;
@@ -186,12 +188,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
       await loadDeploy();
     } catch (err) {
       if (err instanceof SyncConflictError) setConflicts(err.conflicts);
-      else setSyncError(`Sync failed: ${err instanceof Error ? err.message : String(err)}. Nothing was lost — try again.`);
+      else setSyncError(t.sync.failedTryAgain(err instanceof Error ? err.message : String(err)));
     } finally {
       setSyncing(false);
       await refresh();
     }
-  }, [project, config, repoInfo, loadDeploy, refresh]);
+  }, [project, config, repoInfo, loadDeploy, refresh, t]);
 
   const resolveConflict = useCallback(async (key: string, choice: 'mine' | 'theirs') => {
     const entry = entries.find(e => e.key === key);

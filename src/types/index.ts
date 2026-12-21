@@ -1,3 +1,5 @@
+import type { Lang } from '../lib/i18n';
+
 export type FieldType = 'text' | 'textarea' | 'date' | 'select' | 'image' | 'markdown' | 'gallery' | 'number';
 
 export type FieldValue = string | number | string[];
@@ -7,6 +9,10 @@ export interface FieldConfig {
   type: FieldType;
   options?: string[];
   label?: string;
+  // Shown under the label: what the field is for and where it appears on the site
+  hint?: string;
+  // Markdown only: 'simple' keeps just the formatting a writer needs
+  toolbar?: 'simple' | 'full';
 }
 
 export interface SingleConfig {
@@ -27,6 +33,7 @@ export interface CollectionConfig {
 
 export interface CmsConfig {
   deployWorkflow?: string;
+  language?: Lang;
   collections: CollectionConfig[];
   singles?: SingleConfig[];
 }
