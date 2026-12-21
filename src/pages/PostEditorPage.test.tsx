@@ -186,3 +186,24 @@ describe('a site that asks for Lithuanian', () => {
     localStorage.removeItem('marksman:language');
   });
 });
+
+describe('cancel', () => {
+  it('goes back to the list without saving', async () => {
+    openAt('#/o/r/%C4%AEra%C5%A1ai/new');
+    await screen.findByLabelText('title');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(window.location.hash).toBe('#/o/r/%C4%AEra%C5%A1ai'));
+    expect(await listEntries('o/r')).toHaveLength(0);
+  });
+
+  it('asks before throwing away unsaved changes, and stays if told to', async () => {
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    openAt('#/o/r/%C4%AEra%C5%A1ai/new');
+    fireEvent.change(await screen.findByLabelText('title'), { target: { value: 'Pusiau parašytas' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(confirm).toHaveBeenCalled());
+    expect(window.location.hash).toBe('#/o/r/%C4%AEra%C5%A1ai/new');
+    expect(screen.getByLabelText('title')).toHaveValue('Pusiau parašytas');
+    confirm.mockRestore();
+  });
+});
