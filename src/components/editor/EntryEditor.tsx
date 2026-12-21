@@ -60,6 +60,7 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
   // Photos still being shrunk; saving now would leave them out of the post
   const [photoWork, setPhotoWork] = useState(0);
   const [photoErrors, setPhotoErrors] = useState<string[]>([]);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const leaving = useRef(false);
 
   useEffect(() => {
@@ -132,6 +133,12 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
   }, [dirty]);
 
   function setField(name: string, value: FieldValue | undefined) {
+    setFieldErrors(errors => {
+      if (!(name in errors)) return errors;
+      const next = { ...errors };
+      delete next[name];
+      return next;
+    });
     setData(d => {
       const next = { ...d };
       if (value === undefined) delete next[name];
@@ -171,6 +178,11 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
 
   async function save(state: EntryState) {
     if (!project) return;
+    // The title names the post everywhere on the site; a draft may still be untitled
+    if (state === 'submitted' && kind === 'post' && fields.some(f => f.name === 'title') && !String(data.title ?? '').trim()) {
+      setFieldErrors({ title: t.editor.titleRequired });
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -208,8 +220,8 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
     const addFiles = trackedAddPhotos;
 
     switch (field.type) {
-      case 'text': return <TextField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
-      case 'textarea': return <TextareaField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
+      case 'text': return <TextField key={field.name} name={label} hint={field.hint} error={fieldErrors[field.name]} maxLength={field.maxLength} value={text} onChange={onText} />;
+      case 'textarea': return <TextareaField key={field.name} name={label} hint={field.hint} maxLength={field.maxLength} value={text} onChange={onText} />;
       case 'date': return <DateField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
       case 'select': return <SelectField key={field.name} name={label} hint={field.hint} value={text} options={field.options ?? []} onChange={onText} />;
       case 'number':

@@ -19,6 +19,12 @@
   outline: none;
   width: 100%;
   &:focus { border-color: $color-accent; }
+  &[aria-invalid='true'] { border-color: $color-danger; }
 }
 
+.error { margin: 0; font-size: 0.8rem; color: $color-danger; }
+
 .textarea { resize: vertical; min-height: 100px; }
+
+.counter { align-self: flex-end; margin-top: -2px; font-size: 0.75rem; color: $color-text-muted; }
+.counterFull { color: $color-danger; }
