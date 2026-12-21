@@ -156,7 +156,7 @@ const lt: Messages = {
     confirmRemove: (label: string, waiting: number) =>
       `Pašalinti ${label}?` +
       (waiting > 0
-        ? `\n\n${waiting} ${ltPlural(waiting, 'nepaskelbtas įrašas lieka', 'nepaskelbti įrašai lieka', 'nepaskelbtų įrašų lieka')} šiame kompiuteryje ir sugrįš, kai vėl pridėsite šią saugyklą.`
+        ? `\n\n${waiting} ${ltPlural(waiting, 'nesinchronizuotas įrašas lieka', 'nesinchronizuoti įrašai lieka', 'nesinchronizuotų įrašų lieka')} šiame kompiuteryje ir sugrįš, kai vėl pridėsite šią saugyklą.`
         : ''),
   },
   openError: {
@@ -176,13 +176,13 @@ const lt: Messages = {
     delete: 'Ištrinti',
     undo: 'Atšaukti',
     discard: 'Atmesti pakeitimus',
-    confirmDelete: (title: string) => `Ištrinti „${title}“? Įrašas dings iš svetainės, kai kitą kartą paspausite „Paskelbti“.`,
-    confirmDeleteUnsynced: (title: string) => `Ištrinti „${title}“? Jis dar nebuvo paskelbtas, todėl jo nebus galima atkurti.`,
-    confirmDiscard: (title: string) => `Atmesti nepaskelbtus „${title}“ pakeitimus?`,
+    confirmDelete: (title: string) => `Ištrinti „${title}“? Įrašas dings iš svetainės po kito sinchronizavimo.`,
+    confirmDeleteUnsynced: (title: string) => `Ištrinti „${title}“? Jis dar nebuvo sinchronizuotas, todėl jo nebus galima atkurti.`,
+    confirmDiscard: (title: string) => `Atmesti nesinchronizuotus „${title}“ pakeitimus?`,
     labels: {
       Live: 'Paskelbtas',
       Draft: 'Juodraštis',
-      'Waiting to sync': 'Laukia paskelbimo',
+      'Waiting to sync': 'Laukia sinchronizavimo',
       'Will be deleted': 'Bus ištrintas',
     },
   },
@@ -229,18 +229,18 @@ const lt: Messages = {
     fullscreen: 'Visas ekranas',
   },
   sync: {
-    button: 'Paskelbti',
-    syncing: 'Skelbiama…',
+    button: 'Sinchronizuoti',
+    syncing: 'Sinchronizuojama…',
     updating: 'Svetainė atnaujinama…',
     failed: 'Paskutinis atnaujinimas nepavyko',
     off: 'Išsaugota, bet svetainės atnaujinimas išjungtas',
     live: 'Viskas paskelbta',
-    waiting: (n: number) => `${n} ${ltPlural(n, 'pakeitimas laukia', 'pakeitimai laukia', 'pakeitimų laukia')} paskelbimo`,
-    failedTryAgain: (message: string) => `Paskelbti nepavyko: ${message}. Niekas neprarasta, bandykite dar kartą.`,
+    waiting: (n: number) => `${n} ${ltPlural(n, 'pakeitimas laukia', 'pakeitimai laukia', 'pakeitimų laukia')} sinchronizavimo`,
+    failedTryAgain: (message: string) => `Sinchronizuoti nepavyko: ${message}. Niekas neprarasta, bandykite dar kartą.`,
   },
   conflicts: {
-    label: 'Paskelbimo nesutapimai',
-    title: 'Niekas nepaskelbta',
+    label: 'Sinchronizavimo nesutapimai',
+    title: 'Niekas nesinchronizuota',
     intro: 'Šiems įrašams pirmiausia reikia jūsų sprendimo. Visa kita saugiai laukia.',
     changed: 'buvo pakeistas GitHub, kai jau pradėjote jį taisyti',
     exists: 'jau yra GitHub',

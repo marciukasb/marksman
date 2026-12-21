@@ -59,6 +59,6 @@ describe('deriveStatus', () => {
 
   it('speaks the site language', () => {
     expect(deriveStatus(base, messages.lt).text).toBe('Viskas paskelbta');
-    expect(deriveStatus({ ...base, pending: 3 }, messages.lt).text).toBe('3 pakeitimai laukia paskelbimo');
+    expect(deriveStatus({ ...base, pending: 3 }, messages.lt).text).toBe('3 pakeitimai laukia sinchronizavimo');
   });
 });
