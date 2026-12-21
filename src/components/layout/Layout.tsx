@@ -5,6 +5,7 @@ import { openProject } from '../../lib/github';
 import { describeOpenError } from '../../lib/config';
 import { getProjects, saveProject } from '../../lib/storage';
 import SyncBar from '../sync/SyncBar';
+import LanguageSwitch from './LanguageSwitch';
 import type { Project } from '../../types';
 import styles from './Layout.module.scss';
 
@@ -153,6 +154,7 @@ export default function Layout() {
           <span className={styles.pageTitle}>{pageTitle}</span>
           <div className={styles.topNavRight}>
             {showSidebar && !inEditor && <SyncBar />}
+            <LanguageSwitch />
           </div>
         </header>
         <div className={styles.content}><Outlet /></div>

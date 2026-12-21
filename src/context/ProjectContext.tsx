@@ -5,6 +5,13 @@ import { langOf, messages, type Lang, type Messages } from '../lib/i18n';
 const SESSION_KEY = 'marksman:session';
 // The projects page has no site open, so it uses the language of the last site opened
 const LANGUAGE_KEY = 'marksman:language';
+// Set with the LT/EN switch; wins over what the site asks for, in this browser only
+const CHOICE_KEY = 'marksman:language-choice';
+
+function loadChoice(): Lang | null {
+  const saved = localStorage.getItem(CHOICE_KEY);
+  return saved === 'lt' || saved === 'en' ? saved : null;
+}
 
 interface Session {
   project: Project;
@@ -37,6 +44,8 @@ interface ProjectContextValue {
   setProject: (p: Project, c: CmsConfig, r: RepoInfo) => void;
   setActiveCollection: (c: CollectionConfig) => void;
   clearProject: () => void;
+  langChoice: Lang | null;
+  setLangChoice: (lang: Lang) => void;
 }
 
 const ProjectContext = createContext<ProjectContextValue | null>(null);
@@ -47,6 +56,12 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   const [config, setConfig] = useState<CmsConfig | null>(initial?.config ?? null);
   const [repoInfo, setRepoInfo] = useState<RepoInfo | null>(initial?.repoInfo ?? null);
   const [activeCollection, setActiveCollectionState] = useState<CollectionConfig | null>(initial?.activeCollection ?? null);
+  const [langChoice, setLangChoiceState] = useState<Lang | null>(loadChoice);
+
+  function setLangChoice(lang: Lang) {
+    setLangChoiceState(lang);
+    localStorage.setItem(CHOICE_KEY, lang);
+  }
 
   function setProject(p: Project, c: CmsConfig, r: RepoInfo) {
     setProjectState(p);
@@ -71,7 +86,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <ProjectContext.Provider value={{ project, config, repoInfo, activeCollection, setProject, setActiveCollection, clearProject }}>
+    <ProjectContext.Provider value={{ project, config, repoInfo, activeCollection, setProject, setActiveCollection, clearProject, langChoice, setLangChoice }}>
       {children}
     </ProjectContext.Provider>
   );
@@ -87,6 +102,7 @@ export function useProject() {
 // eslint-disable-next-line react-refresh/only-export-components
 export function useLang(): Lang {
   const ctx = useContext(ProjectContext);
+  if (ctx?.langChoice) return ctx.langChoice;
   return langOf(ctx?.config ? ctx.config.language : localStorage.getItem(LANGUAGE_KEY));
 }
 

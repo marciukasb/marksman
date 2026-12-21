@@ -60,7 +60,7 @@ To add a project, Marksman asks for the repo owner, the repo name and a GitHub p
 - **Sync makes real commits.** If you add GycioBiciukis as a project and Sync, the commit lands on its `master` and deploys to the live domain. For manual testing, use a fork or a throwaway repo with a copy of its `.cms.json`.
 - Use a fine-grained PAT limited to the test repo, with Contents and Actions read/write. It is stored in localStorage.
 - Pushing to Marksman's own `master` deploys the live app (`.github/workflows/deploy.yml`). Work on a branch and open a pull request. Add `[skip ci]` to the commit message for docs-only commits.
-- UI text lives in `src/lib/i18n.ts`, in English and Lithuanian. Add every new string to both; components get it from `useT()`. English is the default, so a site only sees Lithuanian when its `.cms.json` sets `"language": "lt"`.
+- UI text lives in `src/lib/i18n.ts`, in English and Lithuanian. Add every new string to both; components get it from `useT()`. English is the default, so a site only sees Lithuanian when its `.cms.json` sets `"language": "lt"`. The LT/EN switch in the top bar overrides that for one browser (`marksman:language-choice` in localStorage).
 
 ## Workflow
 
