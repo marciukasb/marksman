@@ -263,6 +263,8 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
       <div className={styles.actions}>
         <Button onClick={() => save('submitted')} loading={saving} disabled={photoWork > 0}>{t.editor.submit}</Button>
         <Button variant="secondary" onClick={() => save('draft')} loading={saving} disabled={photoWork > 0}>{t.editor.saveDraft}</Button>
+        {/* Leaving with unsaved changes goes through the same question as any other way out */}
+        <Button variant="secondary" onClick={onDone} disabled={saving}>{t.cancel}</Button>
         {photoWork > 0 && <span className={styles.note}>{t.editor.preparingPhotos}</span>}
       </div>
     </div>
