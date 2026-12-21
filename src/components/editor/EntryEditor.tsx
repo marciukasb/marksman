@@ -176,12 +176,27 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
     return { path: `${newPostFolder}/${slug}.md`, slug };
   }
 
+  function problems(): Record<string, string> {
+    const errors: Record<string, string> = {};
+    for (const field of fields) {
+      const value = data[field.name];
+      const text = typeof value === 'string' ? value : '';
+      // The title names the post everywhere on the site
+      if (kind === 'post' && field.name === 'title' && !text.trim()) errors[field.name] = t.editor.titleRequired;
+      else if (field.maxLength && text.length > field.maxLength) errors[field.name] = t.editor.tooLong(text.length, field.maxLength);
+    }
+    return errors;
+  }
+
   async function save(state: EntryState) {
     if (!project) return;
-    // The title names the post everywhere on the site; a draft may still be untitled
-    if (state === 'submitted' && kind === 'post' && fields.some(f => f.name === 'title') && !String(data.title ?? '').trim()) {
-      setFieldErrors({ title: t.editor.titleRequired });
-      return;
+    // Only what goes out has to be complete; a draft may still be untitled or too long
+    if (state === 'submitted') {
+      const errors = problems();
+      if (Object.keys(errors).length > 0) {
+        setFieldErrors(errors);
+        return;
+      }
     }
     setSaving(true);
     setError('');
@@ -220,8 +235,8 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
     const addFiles = trackedAddPhotos;
 
     switch (field.type) {
-      case 'text': return <TextField key={field.name} name={label} hint={field.hint} error={fieldErrors[field.name]} maxLength={field.maxLength} value={text} onChange={onText} />;
-      case 'textarea': return <TextareaField key={field.name} name={label} hint={field.hint} maxLength={field.maxLength} value={text} onChange={onText} />;
+      case 'text': return <TextField key={field.name} name={label} hint={field.hint} error={fieldErrors[field.name]} focusOnError={field.name === firstError} maxLength={field.maxLength} value={text} onChange={onText} />;
+      case 'textarea': return <TextareaField key={field.name} name={label} hint={field.hint} error={fieldErrors[field.name]} focusOnError={field.name === firstError} maxLength={field.maxLength} value={text} onChange={onText} />;
       case 'date': return <DateField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
       case 'select': return <SelectField key={field.name} name={label} hint={field.hint} value={text} options={field.options ?? []} onChange={onText} />;
       case 'number':
@@ -267,6 +282,7 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
 
   // The photo strip goes first: add photos, then write
   const ordered = [...fields.filter(f => f.type === 'gallery'), ...fields.filter(f => f.type !== 'gallery')];
+  const firstError = ordered.find(f => fieldErrors[f.name])?.name;
 
   return (
     <div className={styles.page}>

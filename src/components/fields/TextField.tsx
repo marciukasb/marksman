@@ -6,19 +6,21 @@ interface Props {
   name: string;
   hint?: string;
   error?: string;
+  // Only the first field with a problem takes the cursor
+  focusOnError?: boolean;
   maxLength?: number;
   value: string;
   onChange: (value: string) => void;
 }
 
-export default function TextField({ name, hint, error, maxLength, value, onChange }: Props) {
+export default function TextField({ name, hint, error, focusOnError, maxLength, value, onChange }: Props) {
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined;
 
   useEffect(() => {
-    if (error) inputRef.current?.focus();
-  }, [error]);
+    if (error && focusOnError) inputRef.current?.focus();
+  }, [error, focusOnError]);
 
   return (
     <div className={styles.field}>
