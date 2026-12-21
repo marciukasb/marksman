@@ -240,3 +240,58 @@ describe('post title', () => {
     expect(title).not.toHaveAttribute('aria-invalid', 'true');
   });
 });
+
+describe('length limits', () => {
+  const limited: CmsConfig = {
+    ...config,
+    collections: [{
+      ...config.collections[0],
+      fields: [
+        { name: 'title', type: 'text', maxLength: 10 },
+        { name: 'summary', type: 'textarea', maxLength: 20 },
+      ],
+    }],
+  };
+
+  function openLimited(hash: string) {
+    sessionStorage.setItem('marksman:session', JSON.stringify({
+      project, config: limited, repoInfo: { defaultBranch: 'master' }, activeCollection: limited.collections[0],
+    }));
+    window.location.hash = hash;
+    render(<App />);
+  }
+
+  it('refuse to submit text that is already over the limit', async () => {
+    vi.mocked(github.fetchFile).mockResolvedValue({
+      content: '---\ntitle: Gaudyklė\nsummary: Labai labai ilga santrauka, kur kas per ilga\n---\n\nTekstas',
+      sha: 'live1',
+    });
+    openLimited('#/o/r/%C4%AEra%C5%A1ai/edit/gaudykle');
+    const summary = await screen.findByLabelText('summary');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too long: 44 / 20 characters.');
+    expect(summary).toHaveAttribute('aria-invalid', 'true');
+    expect(summary).toHaveFocus();
+    expect(await listEntries('o/r')).toHaveLength(0);
+  });
+
+  it('still save an over-long draft', async () => {
+    vi.mocked(github.fetchFile).mockResolvedValue({
+      content: '---\ntitle: Gaudyklė\nsummary: Labai labai ilga santrauka, kur kas per ilga\n---\n\nTekstas',
+      sha: 'live1',
+    });
+    openLimited('#/o/r/%C4%AEra%C5%A1ai/edit/gaudykle');
+    await screen.findByLabelText('summary');
+    fireEvent.click(screen.getByRole('button', { name: 'Save draft' }));
+    await waitFor(async () => expect((await listEntries('o/r'))[0]?.state).toBe('draft'));
+  });
+
+  it('point at the first problem when there are several', async () => {
+    openLimited('#/o/r/%C4%AEra%C5%A1ai/new');
+    const summary = await screen.findByLabelText('summary');
+    fireEvent.change(summary, { target: { value: 'Ši santrauka per ilga ribai' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(await screen.findAllByRole('alert')).toHaveLength(2);
+    expect(screen.getByLabelText('title')).toHaveFocus();
+  });
+});
