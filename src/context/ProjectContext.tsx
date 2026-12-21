@@ -1,7 +1,10 @@
 import { createContext, useContext, useState } from 'react';
 import type { Project, CmsConfig, CollectionConfig, RepoInfo } from '../types';
+import { langOf, messages, type Lang, type Messages } from '../lib/i18n';
 
 const SESSION_KEY = 'marksman:session';
+// The projects page has no site open, so it uses the language of the last site opened
+const LANGUAGE_KEY = 'marksman:language';
 
 interface Session {
   project: Project;
@@ -51,6 +54,7 @@ export function ProjectProvider({ children }: { children: React.ReactNode }) {
     setRepoInfo(r);
     setActiveCollectionState(null);
     saveSession({ project: p, config: c, repoInfo: r, activeCollection: null });
+    localStorage.setItem(LANGUAGE_KEY, langOf(c.language));
   }
 
   function setActiveCollection(c: CollectionConfig) {
@@ -78,4 +82,15 @@ export function useProject() {
   const ctx = useContext(ProjectContext);
   if (!ctx) throw new Error('useProject must be used within ProjectProvider');
   return ctx;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useLang(): Lang {
+  const ctx = useContext(ProjectContext);
+  return langOf(ctx?.config ? ctx.config.language : localStorage.getItem(LANGUAGE_KEY));
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function useT(): Messages {
+  return messages[useLang()];
 }

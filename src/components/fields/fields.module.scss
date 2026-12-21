@@ -2,7 +2,13 @@
 
 .field { display: flex; flex-direction: column; gap: 6px; }
 
-.label { font-size: 0.85rem; color: $color-text-muted; text-transform: capitalize; }
+.label {
+  font-size: 0.85rem;
+  color: $color-text-muted;
+  &::first-letter { text-transform: uppercase; }
+}
+
+.hint { margin: -2px 0 2px; font-size: 0.8rem; line-height: 1.4; color: $color-text-muted; opacity: 0.8; }
 
 .input, .textarea, .select {
   background: $color-bg;

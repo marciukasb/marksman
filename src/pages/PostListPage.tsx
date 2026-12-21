@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useProject } from '../context/ProjectContext';
+import { useProject, useT } from '../context/ProjectContext';
 import { useWorkspace } from '../context/WorkspaceContext';
 import { listFiles, fetchFile } from '../lib/github';
 import { parsePost } from '../lib/frontmatter';
@@ -22,6 +22,7 @@ interface LivePost {
 export default function PostListPage() {
   const { project, repoInfo, activeCollection } = useProject();
   const { entries, refresh, syncCount } = useWorkspace();
+  const t = useT();
   const navigate = useNavigate();
   const [live, setLive] = useState<LivePost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,12 +48,12 @@ export default function PostListPage() {
       }));
       setLive(results.filter((r): r is PromiseFulfilledResult<LivePost> => r.status === 'fulfilled').map(r => r.value));
     } catch {
-      setError('Failed to load posts from GitHub.');
+      setError(t.list.loadFailed);
     } finally {
       setLoading(false);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, repoInfo, activeCollection, syncCount]);
+  }, [project, repoInfo, activeCollection, syncCount, t]);
 
   useEffect(() => {
     if (!project || !activeCollection) navigate('/');
@@ -67,7 +68,7 @@ export default function PostListPage() {
   const slugOf = (row: ListingRow) => row.path.split('/').pop()!.replace(/\.md$/, '');
 
   async function markDeleted(row: ListingRow) {
-    if (!confirm(`Delete "${row.title}"? It will be removed from the site at the next Sync.`)) return;
+    if (!confirm(t.list.confirmDelete(row.title))) return;
     const post = live.find(p => p.path === row.path)!;
     const existing = scoped.find(e => e.path === row.path);
     await saveEntry({
@@ -104,19 +105,19 @@ export default function PostListPage() {
 
   function actions(row: ListingRow) {
     if (row.label === 'Will be deleted') {
-      return <Button variant="secondary" onClick={() => discard(row, null)}>Undo</Button>;
+      return <Button variant="secondary" onClick={() => discard(row, null)}>{t.list.undo}</Button>;
     }
-    const edit = <Button variant="secondary" onClick={() => navigate(`${base}/edit/${slugOf(row)}`)}>Edit</Button>;
+    const edit = <Button variant="secondary" onClick={() => navigate(`${base}/edit/${slugOf(row)}`)}>{t.list.edit}</Button>;
     if (!row.isLive) {
-      return <>{edit}<Button variant="danger" onClick={() => discard(row, `Delete "${row.title}"? It was never synced and can't be recovered.`)}>Delete</Button></>;
+      return <>{edit}<Button variant="danger" onClick={() => discard(row, t.list.confirmDeleteUnsynced(row.title))}>{t.list.delete}</Button></>;
     }
     return (
       <>
         {edit}
         {row.entryKey && (
-          <Button variant="secondary" onClick={() => discard(row, `Discard your unsynced changes to "${row.title}"?`)}>Discard changes</Button>
+          <Button variant="secondary" onClick={() => discard(row, t.list.confirmDiscard(row.title))}>{t.list.discard}</Button>
         )}
-        <Button variant="danger" onClick={() => markDeleted(row)}>Delete</Button>
+        <Button variant="danger" onClick={() => markDeleted(row)}>{t.list.delete}</Button>
       </>
     );
   }
@@ -124,7 +125,7 @@ export default function PostListPage() {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <Button onClick={() => navigate(`${base}/new`)}>+ New post</Button>
+        <Button onClick={() => navigate(`${base}/new`)}>{t.list.newPost}</Button>
       </div>
       {error && <p className={styles.error}>{error}</p>}
       {loading ? <Loader /> : (
@@ -134,14 +135,14 @@ export default function PostListPage() {
               <div className={styles.itemInfo}>
                 <span className={styles.itemTitle}>{row.title}</span>
                 <span className={styles.itemDate}>
-                  <span className={`${styles.label} ${styles[row.label.replace(/ /g, '')]}`}>{row.label}</span>
+                  <span className={`${styles.label} ${styles[row.label.replace(/ /g, '')]}`}>{t.list.labels[row.label]}</span>
                   {row.date}
                 </span>
               </div>
               <div className={styles.itemActions}>{actions(row)}</div>
             </li>
           ))}
-          {rows.length === 0 && <p className={styles.empty}>No posts yet.</p>}
+          {rows.length === 0 && <p className={styles.empty}>{t.list.empty}</p>}
         </ul>
       )}
     </div>

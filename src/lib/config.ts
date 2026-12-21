@@ -1,16 +1,17 @@
 import type { FieldConfig } from '../types';
+import { messages, type Messages } from './i18n';
 
 export const fieldLabel = (field: FieldConfig) => field.label ?? field.name;
 
-export function describeOpenError(err: unknown): string {
+export function describeOpenError(err: unknown, t: Messages = messages.en): string {
   switch ((err as { status?: number }).status) {
     case 401:
-      return 'Token is invalid or expired.';
+      return t.openError.invalidToken;
     case 403:
-      return 'Token lacks access — it needs Contents and Actions read/write on this repo.';
+      return t.openError.noAccess;
     case 404:
-      return 'Repo or .cms.json not found. Check the owner and repo name.';
+      return t.openError.notFound;
     default:
-      return `Could not connect: ${err instanceof Error ? err.message : String(err)}`;
+      return t.openError.other(err instanceof Error ? err.message : String(err));
   }
 }

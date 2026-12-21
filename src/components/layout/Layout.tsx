@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation, useMatch } from 'react-router-dom';
-import { useProject } from '../../context/ProjectContext';
+import { useLang, useProject, useT } from '../../context/ProjectContext';
 import { openProject } from '../../lib/github';
 import { describeOpenError } from '../../lib/config';
 import { getProjects, saveProject } from '../../lib/storage';
@@ -14,6 +14,7 @@ function generateId() {
 
 function usePageTitle() {
   const { project, activeCollection } = useProject();
+  const t = useT();
   const matchSingle = useMatch('/:owner/:repo/single/:single');
   const matchNew = useMatch('/:owner/:repo/:collection/new');
   const matchEdit = useMatch('/:owner/:repo/:collection/edit/:slug');
@@ -21,10 +22,10 @@ function usePageTitle() {
   const matchProject = useMatch('/:owner/:repo');
   const matchRoot = useMatch('/');
 
-  if (matchRoot) return 'Projects';
+  if (matchRoot) return t.pageTitle.projects;
   if (matchSingle) return decodeURIComponent(matchSingle.params.single ?? '');
-  if (matchNew) return 'New post';
-  if (matchEdit) return 'Edit post';
+  if (matchNew) return t.pageTitle.newPost;
+  if (matchEdit) return t.pageTitle.editPost;
   if (matchList) return activeCollection?.name ?? decodeURIComponent(matchList.params.collection ?? '');
   if (matchProject) return project?.label ?? '';
   return '';
@@ -35,6 +36,12 @@ export default function Layout() {
   const navigate = useNavigate();
   const location = useLocation();
   const pageTitle = usePageTitle();
+  const t = useT();
+  const lang = useLang();
+  // Lets the browser spell-check what's typed in the site's language
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   // Sync never appears while writing: finishing a post is Submit or Save draft
   const inEditor = /\/(new|edit\/[^/]+|single\/[^/]+)$/.test(location.pathname);
 
@@ -66,7 +73,7 @@ export default function Layout() {
       setForm({ label: '', owner: '', repo: '', pat: '' });
       navigate(`/${newProject.owner}/${newProject.repo}`);
     } catch (err) {
-      setAddError(describeOpenError(err));
+      setAddError(describeOpenError(err, t));
     } finally {
       setAddLoading(false);
     }
@@ -112,7 +119,7 @@ export default function Layout() {
           </nav>
 
           <div className={styles.sidebarSection}>
-            <span className={styles.sectionLabel}>Projects</span>
+            <span className={styles.sectionLabel}>{t.projects.heading}</span>
             {projects.map(p => (
               <button
                 key={p.id}
@@ -125,18 +132,18 @@ export default function Layout() {
 
             {addingProject ? (
               <form className={styles.addForm} onSubmit={handleAddProject}>
-                <input required placeholder="Label" value={form.label} onChange={e => setForm(f => ({ ...f, label: e.target.value }))} />
-                <input required placeholder="Owner" value={form.owner} onChange={e => setForm(f => ({ ...f, owner: e.target.value }))} />
-                <input required placeholder="Repo" value={form.repo} onChange={e => setForm(f => ({ ...f, repo: e.target.value }))} />
-                <input required type="password" placeholder="PAT" value={form.pat} onChange={e => setForm(f => ({ ...f, pat: e.target.value }))} />
+                <input required placeholder={t.projects.label} value={form.label} onChange={e => setForm(f => ({ ...f, label: e.target.value }))} />
+                <input required placeholder={t.projects.owner} value={form.owner} onChange={e => setForm(f => ({ ...f, owner: e.target.value }))} />
+                <input required placeholder={t.projects.repo} value={form.repo} onChange={e => setForm(f => ({ ...f, repo: e.target.value }))} />
+                <input required type="password" placeholder={t.projects.pat} value={form.pat} onChange={e => setForm(f => ({ ...f, pat: e.target.value }))} />
                 {addError && <span className={styles.addError}>{addError}</span>}
                 <div className={styles.addActions}>
-                  <button type="submit" className={styles.addSubmit} disabled={addLoading}>{addLoading ? 'Connecting…' : 'Connect'}</button>
-                  <button type="button" className={styles.addCancel} onClick={() => { setAddingProject(false); setAddError(''); }}>Cancel</button>
+                  <button type="submit" className={styles.addSubmit} disabled={addLoading}>{addLoading ? t.projects.connecting : t.projects.connect}</button>
+                  <button type="button" className={styles.addCancel} onClick={() => { setAddingProject(false); setAddError(''); }}>{t.cancel}</button>
                 </div>
               </form>
             ) : (
-              <button className={styles.addProjectBtn} onClick={() => setAddingProject(true)}>+ Add project</button>
+              <button className={styles.addProjectBtn} onClick={() => setAddingProject(true)}>{t.projects.add}</button>
             )}
           </div>
         </aside>

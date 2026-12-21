@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
 import { moveItem } from '../../lib/order';
+import { useT } from '../../context/ProjectContext';
+import FieldHeader from './FieldHeader';
 import styles from './fields.module.scss';
 import galleryStyles from './GalleryField.module.scss';
 
 interface Props {
   label: string;
+  hint?: string;
   value: string[];
   onChange: (urls: string[]) => void;
   onAddFiles: (files: File[]) => void | Promise<void>;
@@ -14,7 +17,8 @@ interface Props {
 }
 
 // Vinted-style photo strip: drop or pick photos, drag (or use the arrows) to reorder; the first is the cover
-export default function GalleryField({ label, value, onChange, onAddFiles, photoSrc, busy, errors = [] }: Props) {
+export default function GalleryField({ label, hint, value, onChange, onAddFiles, photoSrc, busy, errors = [] }: Props) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dropActive, setDropActive] = useState(false);
@@ -36,10 +40,10 @@ export default function GalleryField({ label, value, onChange, onAddFiles, photo
 
   return (
     <div className={styles.field}>
-      <label className={styles.label}>{label}</label>
+      <FieldHeader label={label} hint={hint} />
       <div
         role="group"
-        aria-label="Photo drop area"
+        aria-label={t.fields.dropArea}
         className={`${galleryStyles.area} ${empty ? galleryStyles.empty : ''} ${dropActive ? galleryStyles.dropActive : ''}`}
         onDragOver={e => {
           e.preventDefault();
@@ -53,14 +57,14 @@ export default function GalleryField({ label, value, onChange, onAddFiles, photo
         {empty ? (
           <div className={galleryStyles.start}>
             <button type="button" className={galleryStyles.upload} onClick={pick} disabled={busy}>
-              {busy ? 'Preparing photos…' : '+ Upload photos'}
+              {busy ? t.editor.preparingPhotos : t.fields.uploadPhotos}
             </button>
-            <span>or drag them here</span>
+            <span>{t.fields.dragHere}</span>
           </div>
         ) : (
           <div className={galleryStyles.tiles}>
-            <button type="button" className={galleryStyles.add} onClick={pick} disabled={busy} aria-label="Add more photos">
-              {busy ? <span className={galleryStyles.addBusy}>Preparing photos…</span> : '+'}
+            <button type="button" className={galleryStyles.add} onClick={pick} disabled={busy} aria-label={t.fields.addMore}>
+              {busy ? <span className={galleryStyles.addBusy}>{t.editor.preparingPhotos}</span> : '+'}
             </button>
             <ul className={galleryStyles.strip}>
               {value.map((url, i) => (
@@ -76,19 +80,19 @@ export default function GalleryField({ label, value, onChange, onAddFiles, photo
                     handleDrop(e, i);
                   }}
                 >
-                  <img src={photoSrc(url)} alt={`Photo ${i + 1}`} className={galleryStyles.thumb} draggable={false} />
-                  {i === 0 && <span className={galleryStyles.cover}>Cover</span>}
-                  <button type="button" className={galleryStyles.remove} aria-label="Remove photo" onClick={() => onChange(value.filter((_, j) => j !== i))}>✕</button>
+                  <img src={photoSrc(url)} alt={t.fields.photo(i + 1)} className={galleryStyles.thumb} draggable={false} />
+                  {i === 0 && <span className={galleryStyles.cover}>{t.fields.cover}</span>}
+                  <button type="button" className={galleryStyles.remove} aria-label={t.fields.removePhoto} onClick={() => onChange(value.filter((_, j) => j !== i))}>✕</button>
                   <div className={galleryStyles.controls}>
-                    <button type="button" aria-label="Move left" disabled={i === 0} onClick={() => onChange(moveItem(value, i, i - 1))}>←</button>
-                    <button type="button" aria-label="Move right" disabled={i === value.length - 1} onClick={() => onChange(moveItem(value, i, i + 1))}>→</button>
+                    <button type="button" aria-label={t.fields.moveLeft} disabled={i === 0} onClick={() => onChange(moveItem(value, i, i - 1))}>←</button>
+                    <button type="button" aria-label={t.fields.moveRight} disabled={i === value.length - 1} onClick={() => onChange(moveItem(value, i, i + 1))}>→</button>
                   </div>
                 </li>
               ))}
             </ul>
           </div>
         )}
-        {!empty && <p className={galleryStyles.hint}>Drag to change the order. The first photo is the cover. Drop more photos anywhere in this box.</p>}
+        {!empty && <p className={galleryStyles.hint}>{t.fields.galleryHint}</p>}
       </div>
       <input
         ref={inputRef}

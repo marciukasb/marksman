@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
-import { useProject } from '../../context/ProjectContext';
+import { useProject, useT } from '../../context/ProjectContext';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { fetchFile, listFiles } from '../../lib/github';
 import { parsePost } from '../../lib/frontmatter';
@@ -47,6 +47,7 @@ const snapshot = (data: Record<string, FieldValue>, body: string) => JSON.string
 export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrlPrefix, existingPath, newPostFolder, onDone }: Props) {
   const { project, repoInfo } = useProject();
   const { entries, refresh, addPhotos, photoSrc } = useWorkspace();
+  const t = useT();
   const galleryField = fields.find(f => f.type === 'gallery');
 
   const [data, setData] = useState<Record<string, FieldValue>>({});
@@ -82,7 +83,7 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
         local = await getEntry(entryKey(workspaceId(project), existingPath));
       } catch {
         if (!cancelled) {
-          setError("Couldn't read saved work on this computer. Try reloading the page.");
+          setError(t.editor.cantReadLocal);
           setLoading(false);
         }
         return;
@@ -102,7 +103,7 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
           return finish({}, '', { path: existingPath, slug: null, baseSha: null, livePhotos: [] });
         }
         if (!cancelled) {
-          setError('Failed to load this post from GitHub.');
+          setError(t.editor.loadFailed);
           setLoading(false);
         }
       }
@@ -110,7 +111,7 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
     return () => {
       cancelled = true;
     };
-  }, [project, repoInfo, existingPath, kind, fields]);
+  }, [project, repoInfo, existingPath, kind, fields, t]);
 
   const dirty = !loading && snapshot(data, body) !== loaded;
 
@@ -119,9 +120,9 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
 
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
-    if (window.confirm('You have unsaved changes. Leave without saving?')) blocker.proceed();
+    if (window.confirm(t.editor.leaveUnsaved)) blocker.proceed();
     else blocker.reset();
-  }, [blocker]);
+  }, [blocker, t]);
 
   useEffect(() => {
     if (!dirty) return;
@@ -193,7 +194,7 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
       await refresh();
       onDone();
     } catch (err) {
-      setError(`Couldn't save on this computer: ${err instanceof Error ? err.message : String(err)}`);
+      setError(t.editor.cantSave(err instanceof Error ? err.message : String(err)));
       setSaving(false);
     }
   }
@@ -207,19 +208,20 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
     const addFiles = trackedAddPhotos;
 
     switch (field.type) {
-      case 'text': return <TextField key={field.name} name={label} value={text} onChange={onText} />;
-      case 'textarea': return <TextareaField key={field.name} name={label} value={text} onChange={onText} />;
-      case 'date': return <DateField key={field.name} name={label} value={text} onChange={onText} />;
-      case 'select': return <SelectField key={field.name} name={label} value={text} options={field.options ?? []} onChange={onText} />;
+      case 'text': return <TextField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
+      case 'textarea': return <TextareaField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
+      case 'date': return <DateField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
+      case 'select': return <SelectField key={field.name} name={label} hint={field.hint} value={text} options={field.options ?? []} onChange={onText} />;
       case 'number':
-        return <NumberField key={field.name} label={label} value={typeof value === 'number' ? value : undefined} onChange={v => setField(field.name, v)} />;
+        return <NumberField key={field.name} label={label} hint={field.hint} value={typeof value === 'number' ? value : undefined} onChange={v => setField(field.name, v)} />;
       case 'image':
-        return <ImageField key={field.name} name={label} value={text} onChange={onText} photoSrc={src} onAddFiles={addFiles} />;
+        return <ImageField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} photoSrc={src} onAddFiles={addFiles} />;
       case 'gallery':
         return (
           <GalleryField
             key={field.name}
             label={label}
+            hint={field.hint}
             value={Array.isArray(value) ? value : []}
             onChange={urls => setField(field.name, urls)}
             onAddFiles={addGalleryFiles}
@@ -233,6 +235,8 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
           <MarkdownField
             key={field.name}
             name={label}
+            hint={field.hint}
+            toolbar={field.toolbar}
             value={body}
             onChange={setBody}
             photoSrc={src}
@@ -257,9 +261,9 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
       {error && <p className={styles.error}>{error}</p>}
       <div className={styles.fields}>{ordered.map(renderField)}</div>
       <div className={styles.actions}>
-        <Button onClick={() => save('submitted')} loading={saving} disabled={photoWork > 0}>Submit</Button>
-        <Button variant="secondary" onClick={() => save('draft')} loading={saving} disabled={photoWork > 0}>Save draft</Button>
-        {photoWork > 0 && <span className={styles.note}>Preparing photos…</span>}
+        <Button onClick={() => save('submitted')} loading={saving} disabled={photoWork > 0}>{t.editor.submit}</Button>
+        <Button variant="secondary" onClick={() => save('draft')} loading={saving} disabled={photoWork > 0}>{t.editor.saveDraft}</Button>
+        {photoWork > 0 && <span className={styles.note}>{t.editor.preparingPhotos}</span>}
       </div>
     </div>
   );

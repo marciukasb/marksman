@@ -1,8 +1,10 @@
 import { useWorkspace } from '../../context/WorkspaceContext';
+import { useT } from '../../context/ProjectContext';
 import ConflictDialog from './ConflictDialog';
 import styles from './SyncBar.module.scss';
 
 export default function SyncBar() {
+  const t = useT();
   const { status, runUrl, pendingCount, syncing, sync, syncError } = useWorkspace();
 
   return (
@@ -16,7 +18,7 @@ export default function SyncBar() {
         <span className={`${styles.status} ${styles[status.kind]}`}>{status.text}</span>
       )}
       <button className={styles.syncBtn} onClick={sync} disabled={syncing || pendingCount === 0}>
-        {syncing ? 'Syncing…' : 'Sync'}
+        {syncing ? t.sync.syncing : t.sync.button}
       </button>
       <ConflictDialog />
     </div>

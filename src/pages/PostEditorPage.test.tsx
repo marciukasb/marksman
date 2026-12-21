@@ -148,3 +148,41 @@ describe('post editor', () => {
     expect(screen.queryByRole('button', { name: 'Sync' })).not.toBeInTheDocument();
   });
 });
+
+describe('a site that asks for Lithuanian', () => {
+  const ltConfig: CmsConfig = {
+    ...config,
+    language: 'lt',
+    collections: [{
+      ...config.collections[0],
+      fields: [
+        { name: 'title', type: 'text', label: 'Pavadinimas', hint: 'Rodomas įrašo viršuje.' },
+        { name: 'topic', type: 'select', options: ['Bitynas'] },
+        { name: 'body', type: 'markdown' },
+      ],
+    }],
+  };
+
+  it('shows Lithuanian buttons and the field hints', async () => {
+    sessionStorage.setItem('marksman:session', JSON.stringify({
+      project, config: ltConfig, repoInfo: { defaultBranch: 'master' }, activeCollection: ltConfig.collections[0],
+    }));
+    window.location.hash = '#/o/r/%C4%AEra%C5%A1ai/new';
+    render(<App />);
+    const title = await screen.findByLabelText('Pavadinimas');
+    expect(title).toHaveAccessibleDescription('Rodomas įrašo viršuje.');
+    expect(screen.getByRole('button', { name: 'Paruošti skelbti' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Išsaugoti juodraštį' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '— Pasirinkite —' })).toBeInTheDocument();
+    expect(document.documentElement.lang).toBe('lt');
+  });
+
+  it('keeps the projects page in the language of the last site opened', async () => {
+    sessionStorage.clear();
+    localStorage.setItem('marksman:language', 'lt');
+    window.location.hash = '#/';
+    render(<App />);
+    expect(await screen.findByRole('button', { name: '+ Pridėti projektą' })).toBeInTheDocument();
+    localStorage.removeItem('marksman:language');
+  });
+});

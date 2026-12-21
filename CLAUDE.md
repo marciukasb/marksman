@@ -39,7 +39,7 @@ npm run lint         # zero warnings allowed
 
 ## `.cms.json`
 
-`collections` (`name`, `folder`, `imageFolder`, `imageUrlPrefix`, `fields`), `singles` (`name`, `file`, `fields`), and an optional `deployWorkflow`. Field types: `text`, `textarea`, `date`, `select` (`options`), `image`, `markdown`, `gallery`, `number`, each with an optional `label`. Types are in `src/types/index.ts`. Changing the format means updating the sites' `.cms.json` files (and their readers) too. The inline-photos-are-left-out-of-the-gallery rule is duplicated in GycioBiciukis `app/utils/photos.ts`.
+`collections` (`name`, `folder`, `imageFolder`, `imageUrlPrefix`, `fields`), `singles` (`name`, `file`, `fields`), an optional `deployWorkflow`, and an optional `language` (`"en"`, the default, or `"lt"`) for Marksman's own interface on that site. Field types: `text`, `textarea`, `date`, `select` (`options`), `image`, `markdown`, `gallery`, `number`, each with an optional `label` and `hint` (a line under the label saying what the field is for). A `markdown` field can set `"toolbar": "simple"` to keep only the writing tools. Types are in `src/types/index.ts`. Changing the format means updating the sites' `.cms.json` files (and their readers) too. The inline-photos-are-left-out-of-the-gallery rule is duplicated in GycioBiciukis `app/utils/photos.ts`.
 
 ## Connecting Marksman to a site
 
@@ -60,7 +60,7 @@ To add a project, Marksman asks for the repo owner, the repo name and a GitHub p
 - **Sync makes real commits.** If you add GycioBiciukis as a project and Sync, the commit lands on its `master` and deploys to the live domain. For manual testing, use a fork or a throwaway repo with a copy of its `.cms.json`.
 - Use a fine-grained PAT limited to the test repo, with Contents and Actions read/write. It is stored in localStorage.
 - Pushing to Marksman's own `master` deploys the live app (`.github/workflows/deploy.yml`). Work on a branch and open a pull request. Add `[skip ci]` to the commit message for docs-only commits.
-- UI text stays in English.
+- UI text lives in `src/lib/i18n.ts`, in English and Lithuanian. Add every new string to both; components get it from `useT()`. English is the default, so a site only sees Lithuanian when its `.cms.json` sets `"language": "lt"`.
 
 ## Workflow
 

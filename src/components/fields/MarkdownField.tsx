@@ -1,11 +1,16 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import MDEditor, { commands, type ICommand, type TextAreaTextApi } from '@uiw/react-md-editor';
 import { insertAt } from '../../lib/order';
+import { useT } from '../../context/ProjectContext';
 import PhotoPicker from './PhotoPicker';
+import FieldHeader from './FieldHeader';
+import { simpleCommands, simpleExtraCommands } from './toolbar';
 import styles from './fields.module.scss';
 
 interface Props {
   name: string;
+  hint?: string;
+  toolbar?: 'simple' | 'full';
   value: string;
   onChange: (value: string) => void;
   photoSrc: (url: string) => string;
@@ -17,7 +22,9 @@ interface Props {
 
 const imageMarkdown = (urls: string[]) => urls.map(url => `![](${url})`).join('\n\n');
 
-export default function MarkdownField({ name, value, onChange, photoSrc, onAddFiles, galleryPhotos, onAddToGallery }: Props) {
+export default function MarkdownField({ name, hint, toolbar = 'full', value, onChange, photoSrc, onAddFiles, galleryPhotos, onAddToGallery }: Props) {
+  const id = useId();
+  const t = useT();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<TextAreaTextApi | null>(null);
   // Latest text, so photos finishing later don't overwrite what was typed meanwhile
@@ -54,7 +61,7 @@ export default function MarkdownField({ name, value, onChange, photoSrc, onAddFi
   const insertPhotoCommand: ICommand = {
     name: 'insertPhoto',
     keyCommand: 'insertPhoto',
-    buttonProps: { 'aria-label': 'Insert photo', title: 'Insert photo' },
+    buttonProps: { 'aria-label': t.toolbar.insertPhoto, title: t.toolbar.insertPhoto },
     icon: (
       <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
         <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z" />
@@ -75,20 +82,26 @@ export default function MarkdownField({ name, value, onChange, photoSrc, onAddFi
       onDropCapture={e => handleFiles(e, Array.from(e.dataTransfer.files ?? []))}
       onPasteCapture={e => handleFiles(e, Array.from(e.clipboardData.files ?? []))}
     >
-      <label className={styles.label}>{name}</label>
+      <FieldHeader label={name} htmlFor={id} hint={hint} hintId={`${id}-hint`} />
       <MDEditor
         value={value}
         onChange={v => onChange(v ?? '')}
         height={400}
         preview="live"
-        commands={[...commands.getCommands().filter(c => c.name !== 'image'), commands.divider, insertPhotoCommand]}
+        textareaProps={{ id, 'aria-describedby': hint ? `${id}-hint` : undefined }}
+        commands={[
+          ...(toolbar === 'simple' ? simpleCommands(t) : commands.getCommands().filter(c => c.name !== 'image')),
+          commands.divider,
+          insertPhotoCommand,
+        ]}
+        {...(toolbar === 'simple' && { extraCommands: simpleExtraCommands(t) })}
         previewOptions={{
           components: {
             img: ({ src, alt }) => <img src={src ? photoSrc(src) : src} alt={alt ?? ''} style={{ maxWidth: '100%' }} />,
           },
         }}
       />
-      {busy && <span style={{ fontSize: '0.8rem', color: '#888' }}>Preparing photos…</span>}
+      {busy && <span style={{ fontSize: '0.8rem', color: '#888' }}>{t.editor.preparingPhotos}</span>}
       {errors.map(err => <span key={err} style={{ fontSize: '0.8rem', color: '#e05555' }}>{err}</span>)}
       {pickerOpen && (
         <PhotoPicker
