@@ -1,0 +1,26 @@
+@use '../../styles/variables' as *;
+
+.switch {
+  display: flex;
+  border: 1px solid $color-border;
+  border-radius: $radius;
+  overflow: hidden;
+
+  button {
+    padding: 4px 10px;
+    background: transparent;
+    border: none;
+    color: $color-text-muted;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+
+    &:hover { color: $color-text; }
+  }
+
+  .active {
+    background: $color-surface;
+    color: $color-accent;
+  }
+}

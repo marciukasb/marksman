@@ -23,6 +23,8 @@ vi.mock('../lib/github', async importOriginal => {
   const actual = await importOriginal<typeof import('../lib/github')>();
   return {
     ...actual,
+    // Offline: a page load keeps the saved site settings
+    openProject: vi.fn().mockRejectedValue(new Error('offline')),
     fetchDeployInfo: vi.fn().mockResolvedValue({ exists: true, active: false, runsOnPush: true }),
     fetchRunForCommit: vi.fn().mockResolvedValue(null),
     listFiles: vi.fn().mockResolvedValue([]),
@@ -171,7 +173,7 @@ describe('a site that asks for Lithuanian', () => {
     render(<App />);
     const title = await screen.findByLabelText('Pavadinimas');
     expect(title).toHaveAccessibleDescription('Rodomas įrašo viršuje.');
-    expect(screen.getByRole('button', { name: 'Paruošti skelbti' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tvirtinti' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Išsaugoti juodraštį' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: '— Pasirinkite —' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('lt');
