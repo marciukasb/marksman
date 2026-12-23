@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker } from 'react-router-dom';
-import { useProject, useT } from '../../context/ProjectContext';
+import { useLang, useProject, useT } from '../../context/ProjectContext';
 import { useWorkspace } from '../../context/WorkspaceContext';
 import { fetchFile, listFiles } from '../../lib/github';
 import { parsePost } from '../../lib/frontmatter';
 import { slugify, uniqueSlug } from '../../lib/slug';
 import { referencedPhotos } from '../../lib/photos';
-import { fieldLabel } from '../../lib/config';
+import { fieldHint, fieldLabel } from '../../lib/config';
 import { entryKey, getEntry, keepWorkSafe, saveEntry, workspaceId } from '../../lib/workspace';
 import Button from '../ui/Button';
 import Loader from '../ui/Loader';
@@ -48,6 +48,7 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
   const { project, repoInfo } = useProject();
   const { entries, refresh, addPhotos, photoSrc } = useWorkspace();
   const t = useT();
+  const lang = useLang();
   const galleryField = fields.find(f => f.type === 'gallery');
 
   const [data, setData] = useState<Record<string, FieldValue>>({});
@@ -227,7 +228,8 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
   }
 
   function renderField(field: FieldConfig) {
-    const label = fieldLabel(field);
+    const label = fieldLabel(field, lang);
+    const hint = fieldHint(field, lang);
     const value = data[field.name];
     const text = typeof value === 'string' || typeof value === 'number' ? String(value) : '';
     const onText = (v: string) => setField(field.name, v);
@@ -235,20 +237,20 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
     const addFiles = trackedAddPhotos;
 
     switch (field.type) {
-      case 'text': return <TextField key={field.name} name={label} hint={field.hint} error={fieldErrors[field.name]} focusOnError={field.name === firstError} maxLength={field.maxLength} value={text} onChange={onText} />;
-      case 'textarea': return <TextareaField key={field.name} name={label} hint={field.hint} error={fieldErrors[field.name]} focusOnError={field.name === firstError} maxLength={field.maxLength} value={text} onChange={onText} />;
-      case 'date': return <DateField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} />;
-      case 'select': return <SelectField key={field.name} name={label} hint={field.hint} value={text} options={field.options ?? []} onChange={onText} />;
+      case 'text': return <TextField key={field.name} name={label} hint={hint} error={fieldErrors[field.name]} focusOnError={field.name === firstError} maxLength={field.maxLength} value={text} onChange={onText} />;
+      case 'textarea': return <TextareaField key={field.name} name={label} hint={hint} error={fieldErrors[field.name]} focusOnError={field.name === firstError} maxLength={field.maxLength} value={text} onChange={onText} />;
+      case 'date': return <DateField key={field.name} name={label} hint={hint} value={text} onChange={onText} />;
+      case 'select': return <SelectField key={field.name} name={label} hint={hint} value={text} options={field.options ?? []} onChange={onText} />;
       case 'number':
-        return <NumberField key={field.name} label={label} hint={field.hint} value={typeof value === 'number' ? value : undefined} onChange={v => setField(field.name, v)} />;
+        return <NumberField key={field.name} label={label} hint={hint} value={typeof value === 'number' ? value : undefined} onChange={v => setField(field.name, v)} />;
       case 'image':
-        return <ImageField key={field.name} name={label} hint={field.hint} value={text} onChange={onText} photoSrc={src} onAddFiles={addFiles} />;
+        return <ImageField key={field.name} name={label} hint={hint} value={text} onChange={onText} photoSrc={src} onAddFiles={addFiles} />;
       case 'gallery':
         return (
           <GalleryField
             key={field.name}
             label={label}
-            hint={field.hint}
+            hint={hint}
             value={Array.isArray(value) ? value : []}
             onChange={urls => setField(field.name, urls)}
             onAddFiles={addGalleryFiles}
@@ -262,7 +264,7 @@ export default function EntryEditor({ kind, scope, fields, imageFolder, imageUrl
           <MarkdownField
             key={field.name}
             name={label}
-            hint={field.hint}
+            hint={hint}
             toolbar={field.toolbar}
             value={body}
             onChange={setBody}

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { messages } from './i18n';
-import { fieldLabel, describeOpenError } from './config';
+import { fieldLabel, fieldHint, sectionLabel, describeOpenError } from './config';
 
 describe('fieldLabel', () => {
   it('uses the label when there is one', () => {
@@ -9,6 +9,47 @@ describe('fieldLabel', () => {
 
   it('falls back to the field name', () => {
     expect(fieldLabel({ name: 'title', type: 'text' })).toBe('title');
+  });
+
+  it('picks the label for the chosen language', () => {
+    const field = { name: 'title', type: 'text' as const, label: { lt: 'Pavadinimas', en: 'Title' } };
+    expect(fieldLabel(field, 'lt')).toBe('Pavadinimas');
+    expect(fieldLabel(field, 'en')).toBe('Title');
+  });
+
+  it('uses the other language when the chosen one is missing', () => {
+    expect(fieldLabel({ name: 'title', type: 'text', label: { lt: 'Pavadinimas' } }, 'en')).toBe('Pavadinimas');
+    expect(fieldLabel({ name: 'title', type: 'text', label: { en: 'Title' } }, 'lt')).toBe('Title');
+  });
+
+  it('falls back to the field name when the label has no text', () => {
+    expect(fieldLabel({ name: 'title', type: 'text', label: {} }, 'lt')).toBe('title');
+  });
+});
+
+describe('fieldHint', () => {
+  it('keeps a plain hint in every language', () => {
+    expect(fieldHint({ name: 'title', type: 'text', hint: 'Rodomas viršuje.' }, 'en')).toBe('Rodomas viršuje.');
+  });
+
+  it('picks the hint for the chosen language', () => {
+    const field = { name: 'title', type: 'text' as const, hint: { lt: 'Rodomas viršuje.', en: 'Shown at the top.' } };
+    expect(fieldHint(field, 'en')).toBe('Shown at the top.');
+  });
+
+  it('is undefined without a hint', () => {
+    expect(fieldHint({ name: 'title', type: 'text' }, 'lt')).toBeUndefined();
+  });
+});
+
+describe('sectionLabel', () => {
+  it('uses the name without a label', () => {
+    expect(sectionLabel({ name: 'Įrašai', folder: 'x', imageFolder: 'y', fields: [] }, 'en')).toBe('Įrašai');
+  });
+
+  it('picks the label for the chosen language', () => {
+    const single = { name: 'Bitynas skaičiais', file: 'x.md', fields: [], label: { lt: 'Bitynas skaičiais', en: 'Apiary in numbers' } };
+    expect(sectionLabel(single, 'en')).toBe('Apiary in numbers');
   });
 });
 

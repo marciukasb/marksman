@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Outlet, useNavigate, useLocation, useMatch } from 'react-router-dom';
 import { useLang, useProject, useT } from '../../context/ProjectContext';
 import { openProject } from '../../lib/github';
-import { describeOpenError } from '../../lib/config';
+import { describeOpenError, sectionLabel } from '../../lib/config';
 import { getProjects, saveProject } from '../../lib/storage';
 import SyncBar from '../sync/SyncBar';
 import LanguageSwitch from './LanguageSwitch';
@@ -14,8 +14,9 @@ function generateId() {
 }
 
 function usePageTitle() {
-  const { project, activeCollection } = useProject();
+  const { project, config, activeCollection } = useProject();
   const t = useT();
+  const lang = useLang();
   const matchSingle = useMatch('/:owner/:repo/single/:single');
   const matchNew = useMatch('/:owner/:repo/:collection/new');
   const matchEdit = useMatch('/:owner/:repo/:collection/edit/:slug');
@@ -24,10 +25,14 @@ function usePageTitle() {
   const matchRoot = useMatch('/');
 
   if (matchRoot) return t.pageTitle.projects;
-  if (matchSingle) return decodeURIComponent(matchSingle.params.single ?? '');
+  if (matchSingle) {
+    const name = decodeURIComponent(matchSingle.params.single ?? '');
+    const single = config?.singles?.find(s => s.name === name);
+    return single ? sectionLabel(single, lang) : name;
+  }
   if (matchNew) return t.pageTitle.newPost;
   if (matchEdit) return t.pageTitle.editPost;
-  if (matchList) return activeCollection?.name ?? decodeURIComponent(matchList.params.collection ?? '');
+  if (matchList) return activeCollection ? sectionLabel(activeCollection, lang) : decodeURIComponent(matchList.params.collection ?? '');
   if (matchProject) return project?.label ?? '';
   return '';
 }
@@ -101,7 +106,7 @@ export default function Layout() {
                   className={`${styles.navItem} ${isActive ? styles.navItemActive : ''}`}
                   onClick={() => handleNavItem(i)}
                 >
-                  {col.name}
+                  {sectionLabel(col, lang)}
                 </button>
               );
             })}
@@ -113,7 +118,7 @@ export default function Layout() {
                   className={`${styles.navItem} ${location.pathname === href ? styles.navItemActive : ''}`}
                   onClick={() => navigate(href)}
                 >
-                  {single.name}
+                  {sectionLabel(single, lang)}
                 </button>
               );
             })}

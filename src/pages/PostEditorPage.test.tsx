@@ -179,6 +179,27 @@ describe('a site that asks for Lithuanian', () => {
     expect(document.documentElement.lang).toBe('lt');
   });
 
+  it('switches field labels, hints and the sidebar with the language switch', async () => {
+    const twoLang: CmsConfig = {
+      ...ltConfig,
+      collections: [{
+        ...ltConfig.collections[0],
+        label: { lt: 'Įrašai', en: 'Posts' },
+        fields: [{ name: 'title', type: 'text', label: { lt: 'Pavadinimas', en: 'Title' }, hint: { lt: 'Rodomas viršuje.', en: 'Shown at the top.' } }],
+      }],
+    };
+    sessionStorage.setItem('marksman:session', JSON.stringify({
+      project, config: twoLang, repoInfo: { defaultBranch: 'master' }, activeCollection: twoLang.collections[0],
+    }));
+    window.location.hash = '#/o/r/%C4%AEra%C5%A1ai/new';
+    render(<App />);
+    expect(await screen.findByLabelText('Pavadinimas')).toHaveAccessibleDescription('Rodomas viršuje.');
+    fireEvent.click(screen.getByRole('button', { name: 'EN' }));
+    expect(await screen.findByLabelText('Title')).toHaveAccessibleDescription('Shown at the top.');
+    expect(screen.getByRole('button', { name: 'Posts' })).toBeInTheDocument();
+    localStorage.removeItem('marksman:language-choice');
+  });
+
   it('keeps the projects page in the language of the last site opened', async () => {
     sessionStorage.clear();
     localStorage.setItem('marksman:language', 'lt');

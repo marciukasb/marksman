@@ -4,13 +4,16 @@ export type FieldType = 'text' | 'textarea' | 'date' | 'select' | 'image' | 'mar
 
 export type FieldValue = string | number | string[];
 
+// Text shown in Marksman: one string, or one per interface language, e.g. { "lt": "Pavadinimas", "en": "Title" }
+export type LocalizedText = string | Partial<Record<Lang, string>>;
+
 export interface FieldConfig {
   name: string;
   type: FieldType;
   options?: string[];
-  label?: string;
+  label?: LocalizedText;
   // Shown under the label: what the field is for and where it appears on the site
-  hint?: string;
+  hint?: LocalizedText;
   // text and textarea: the most characters allowed, shown as a counter
   maxLength?: number;
   // Markdown only: 'simple' keeps just the formatting a writer needs
@@ -19,6 +22,8 @@ export interface FieldConfig {
 
 export interface SingleConfig {
   name: string;
+  // Shown in the sidebar instead of name (name stays the id used in links and saved work)
+  label?: LocalizedText;
   file: string;
   imageFolder?: string;
   imageUrlPrefix?: string;
@@ -27,6 +32,8 @@ export interface SingleConfig {
 
 export interface CollectionConfig {
   name: string;
+  // Shown in the sidebar instead of name (name stays the id used in links and saved work)
+  label?: LocalizedText;
   folder: string;
   imageFolder: string;
   imageUrlPrefix?: string;
