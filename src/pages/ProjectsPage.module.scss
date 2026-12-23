@@ -12,6 +12,8 @@
   border: 1px solid $color-border;
   border-radius: $radius;
   overflow: hidden;
+  // Room between the Remove button and the card's edge
+  padding-right: 12px;
 }
 
 .itemLabel {
