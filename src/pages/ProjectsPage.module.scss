@@ -14,6 +14,8 @@
   overflow: hidden;
   // Room between the Remove button and the card's edge
   padding-right: 12px;
+  // Highlight the whole card, around the Remove button too, when the name is hovered
+  &:has(.itemLabel:hover:not(:disabled)) { background: $color-border; }
 }
 
 .itemLabel {
@@ -27,7 +29,6 @@
   cursor: pointer;
   color: $color-text;
   text-align: left;
-  &:hover { background: $color-border; }
 }
 
 .itemRepo { font-size: 0.8rem; color: $color-text-muted; margin-top: 2px; }
