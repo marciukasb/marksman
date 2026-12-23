@@ -45,6 +45,8 @@ const en = {
   },
   collections: {
     pick: 'Select a collection from the sidebar.',
+    changesTitle: 'Not published yet',
+    changesHint: 'Saved on this computer. “Waiting to sync” goes live when you press Sync; drafts stay here until you submit them.',
   },
   list: {
     newPost: '+ New post',
@@ -169,6 +171,8 @@ const lt: Messages = {
   },
   collections: {
     pick: 'Pasirinkite skiltį kairėje.',
+    changesTitle: 'Dar nepaskelbta',
+    changesHint: 'Išsaugota šiame kompiuteryje. Tai, kas „Laukia sinchronizavimo“, bus paskelbta paspaudus „Sinchronizuoti“; juodraščiai lieka čia, kol juos patvirtinsite.',
   },
   list: {
     newPost: '+ Naujas įrašas',

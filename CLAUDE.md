@@ -26,6 +26,7 @@ npm run lint         # zero warnings allowed
   - `workspace.ts`: IndexedDB entries and photos.
   - `status.ts`: the status text.
   - `frontmatter.ts`, `photos.ts`, `slug.ts`, `listing.ts`, `order.ts`, `storage.ts` (projects in localStorage), `config.ts`.
+- The project start page (`CollectionsPage`) lists every unpublished entry in this browser (`lib/changes.ts`), newest first; with none it asks to pick a collection.
 - `src/context/` (`ProjectContext`, `WorkspaceContext`), `src/pages/`, and `src/components/` (`fields/`, `editor/`, `sync/`, `layout/`, `ui/`).
 
 ## How publishing works (keep these guarantees)

@@ -2,3 +2,16 @@
 
 .page { padding: 48px 32px; }
 .hint { color: $color-text-muted; font-size: 0.9rem; }
+.title { font-size: 1.2rem; margin-bottom: 6px; }
+.hint + ul { margin-top: 20px; }
+
+.row {
+  width: 100%;
+  color: $color-text;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  &:hover { background: $color-border; }
+}
+
+.arrow { color: $color-text-muted; font-size: 1.1rem; }
